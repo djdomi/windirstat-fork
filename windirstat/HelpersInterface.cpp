@@ -658,7 +658,8 @@ HRESULT PerformFileOperation(IFileOperation* operation, const DWORD flags, const
             CComHeapPtr<wchar_t> path;
             if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &path)) && path)
             {
-                const std::wstring target = Finder::MakeLongPathCompatible(path.m_pData);
+                // Deep entries can arrive by their 8.3 aliases
+                const std::wstring target = FinderWsl::ExpandShortNames(Finder::MakeLongPathCompatible(path.m_pData));
                 const auto found = m_files->find(MakeLower(target));
                 if (found != m_files->end() && OpenScannedEntry(found->second, target, false,
                     FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE).IsValid()) return S_OK;
